@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>کارتابل یکپارچه کتاب، فیلم و سریال</title>
+
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    @font-face {
+      font-family: 'BTitr';
+      src: local('B Titr'), url('https://cdn.fontcdn.ir/Font/Persian/BTitr/BTitrBold.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'BNazanin';
+      src: local('B Nazanin'), url('https://cdn.fontcdn.ir/Font/Persian/BNazanin/BNazanin.woff2') format('woff2');
+    }
+
+    :root {
+      --bg: #0d0d0d;
+      --bg-soft: #151515;
+      --panel: rgba(22, 22, 22, 0.82);
+      --panel-solid: #181818;
+      --gold: #d4af37;
+      --gold-2: #f1d592;
+      --gold-bright: #ffcc33;
+      --text: #e5e5e5;
+      --muted: rgba(229,229,229,.62);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --green-neon: #2ecc71;
+      --green-glow: 0 0 15px rgba(46, 204, 113, 0.5);
+      --red-neon: #e74c3c;
+      --line: rgba(212, 175, 55, 0.22);
+      --shadow: 0 24px 80px rgba(0,0,0,.42);
+      --panel-bg: rgba(255, 255, 255, 0.03);
+    }
+
+    html.light {
+      --bg: #fdfcf7;
+      --bg-soft: #fff8ea;
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel-solid: #ffffff;
+      --gold: #b45309;
+      --gold-2: #f59e0b;
+      --gold-bright: #d97706;
+      --text: #171717;
+      --muted: rgba(23,23,23,.62);
+      --line: rgba(180, 83, 9, 0.2);
+      --shadow: 0 24px 80px rgba(180,83,9,.12);
+      --panel-bg: rgba(255, 255, 255, 0.62);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Vazirmatn', 'BNazanin', Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(212,175,55,.12), transparent 34%),
+        radial-gradient(circle at bottom left, rgba(212,175,55,.08), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      transition: background .45s ease, color .45s ease;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    html.light body {
+      background:
+        radial-gradient(circle at top right, rgba(245,158,11,.18), transparent 35%),
+        radial-gradient(circle at bottom left, rgba(251,191,36,.18), transparent 32%),
+        linear-gradient(180deg, #fff7db 0%, #fdfcf7 38%, #ffffff 100%);
+    }
+
+    button, input, textarea, select { font-family: inherit; }
+    button { cursor: pointer; }
+
+    .app-page { display: none; min-height: 100vh; }
+    .app-page.active { display: block; }
+
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .gold-grad {
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #111;
+      font-weight: 800;
+      transition: transform .2s ease, filter .2s ease;
+    }
+
+    .gold-grad:hover { transform: translateY(-1px); filter: brightness(1.04); }
+
+    .input-style {
+      background: rgba(255,255,255,.045);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 13px;
+      width: 100%;
+      color: var(--text);
+      outline: none;
+      transition: border .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    html.light .input-style { background: rgba(255,255,255,.75); }
+
+    .input-style:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(212,175,55,.12);
+    }
+
+    .modal, .cinema-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.78);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal.active, .cinema-modal.active { display: flex; }
+    html.light .modal, html.light .cinema-modal { background: rgba(55,40,10,.26); }
+
+    .progress-bar {
+      height: 10px;
+      background: rgba(212,175,55,.12);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(212,175,55,.16);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-2));
+      transition: width .45s ease;
+      border-radius: 999px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,.04);
+      transition: .2s ease;
+    }
+
+    .icon-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+
+    .theme-btn { position: relative; overflow: hidden; }
+    .theme-btn .sun { display: none; }
+    html.light .theme-btn .sun { display: inline; }
+    html.light .theme-btn .moon { display: none; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--line);
+      background: rgba(212,175,55,.08);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .chip button { color: var(--danger); font-weight: 900; }
+
+    .suggestion-box {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      left: 0;
+      max-height: 180px;
+      overflow: auto;
+      background: var(--panel-solid);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      z-index: 20;
+      box-shadow: var(--shadow);
+    }
+
+    .suggestion-box.active { display: block; }
+
+    .suggestion-box button {
+      width: 100%;
+      text-align: right;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(212,175,55,.08);
+    }
+
+    .suggestion-box button:hover { background: rgba(212,175,55,.1); }
+
+    .book-card { min-height: 100%; }
+
+    .cover-box {
+      background:
+        linear-gradient(135deg, rgba(212,175,55,.10), rgba(255,255,255,.03)),
+        rgba(255,255,255,.035);
+    }
+
+    .cover-img { background: rgba(212,175,55,.08); }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 3000;
+      transform: translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s ease;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .hidden-soft { display: none !important; }
+
+    /* صفحه اصلی یکپارچه */
+    #portalPage {
+      min-height: 100vh;
+      padding: 28px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    #portalPage.active { display: flex; }
+
+    .portal-wrap { width: min(1100px, 100%); }
+    .portal-title { text-align: center; margin-bottom: 36px; }
+    .portal-title h1 { font-size: clamp(2rem, 5vw, 4rem); font-weight: 1000; color: var(--gold); text-shadow: 0 0 30px rgba(212,175,55,.18); }
+    .portal-title p { color: var(--muted); margin-top: 10px; }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 780px) {
+      .portal-grid { grid-template-columns: 1fr; }
+    }
+
+    .portal-card {
+      min-height: 330px;
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      text-align: center;
+      transition: .28s ease;
+      cursor: pointer;
+    }
+
+    .portal-card:hover { transform: translateY(-8px); border-color: var(--gold); box-shadow: 0 24px 90px rgba(212,175,55,.13); }
+    .portal-icon { font-size: 5rem; filter: drop-shadow(0 0 20px rgba(212,175,55,.18)); }
+    .portal-card h2 { color: var(--gold); font-size: 2rem; font-weight: 1000; }
+    .portal-card p { color: var(--muted); max-width: 360px; line-height: 1.9; }
+
+    .portal-actions { display: flex; justify-content: center; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+
+    .top-back {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 16px;
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+    }
+
+    .top-back:hover { border-color: var(--gold); }
+
+    /* بخش سینما */
+    #cinemaPage {
+      font-family: 'BNazanin', 'Vazirmatn', Tahoma, sans-serif;
+      color: #eee;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at center, #111 0%, var(--bg) 100%);
+    }
+
+    html.light #cinemaPage { color: var(--text); background-image: none; }
+
+    .cinema-titr { font-family: 'BTitr', 'Vazirmatn', Tahoma; color: var(--gold); }
+
+    .cinema-home-view {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      gap: 34px;
+      padding: 28px;
+    }
+
+    .cinema-page-view { display: none; padding: 40px 5%; animation: fadeIn .4s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .cinema-menu-container { display: flex; gap: 30px; align-items: center; flex-wrap: wrap; justify-content: center; }
+
+    .cinema-glass-card {
+      background: var(--panel-bg);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 24px;
+      cursor: pointer;
+      transition: all .3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cinema-glass-card:hover { transform: translateY(-10px); border-color: var(--gold); box-shadow: 0 10px 30px rgba(212, 175, 55, 0.1); }
+    #btn-cinema-movies { width: 300px; height: 350px; }
+    #btn-cinema-movies svg { fill: var(--gold); }
+    #btn-cinema-watchlist { width: 240px; height: 280px; filter: grayscale(1) opacity(.5); }
+    #btn-cinema-watchlist svg { fill: #888; }
+    #btn-cinema-watchlist:hover { filter: grayscale(0) opacity(1); }
+
+    .cinema-stats-bar {
+      background: var(--panel-bg);
+      border-radius: 15px;
+      padding: 15px 25px;
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border: 1px solid rgba(255,255,255,.05);
+    }
+
+    .cinema-stat-item { text-align: center; }
+    .cinema-stat-val { font-family: 'BTitr'; font-size: 1.8rem; color: #fff; }
+    html.light .cinema-stat-val { color: var(--text); }
+    .cinema-stat-label { font-size: .9rem; color: #888; }
+    .cinema-stat-val.seen { color: var(--green-neon); }
+    .cinema-stat-val.waiting { color: var(--red-neon); }
+
+    .cinema-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; }
+
+    .movie-card {
+      background: #111;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid #222;
+      transition: all .3s ease;
+      position: relative;
+    }
+
+    html.light .movie-card { background: #fff; border-color: rgba(180,83,9,.15); }
+    .movie-card.is-watched { border-color: var(--green-neon); box-shadow: var(--green-glow); }
+    .movie-card.is-not-watched { border-color: #2a2a2a; }
+    html.light .movie-card.is-not-watched { border-color: rgba(180,83,9,.20); }
+
+    .poster-container { height: 180px; width: 100%; overflow: hidden; position: relative; background: rgba(212,175,55,.08); }
+    .poster-img { width: 100%; height: 100%; object-fit: cover; }
+    .info-section { padding: 20px; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-family: 'BTitr';
+      font-size: .85rem;
+      margin-bottom: 15px;
+    }
+
+    .is-watched .status-badge { background: rgba(46,204,113,.15); color: var(--green-neon); border: 1px solid var(--green-neon); }
+    .is-not-watched .status-badge { background: rgba(231,76,60,.1); color: var(--red-neon); border: 1px solid var(--red-neon); }
+
+    .meta-container { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+    .meta-box {
+      background: rgba(212, 175, 55, .1);
+      border: 1px solid rgba(212, 175, 55, .3);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--gold-bright);
+    }
+    .meta-icon { width: 20px; height: 20px; fill: var(--gold); }
+    .meta-text { font-family: 'BTitr'; font-size: 1.1rem; }
+
+    .cinema-btn { font-family: 'BNazanin'; padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer; font-weight: bold; transition: .2s; text-decoration: none; display: inline-block; }
+    .cinema-btn-gold { background: var(--gold); color: #000; }
+    .cinema-btn-gold:hover { background: var(--gold-bright); }
+    .cinema-btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+    .cinema-btn-back { background: #333; color: #fff; margin-left: 10px; }
+    html.light .cinema-btn-back { background: #eee; color: #111; }
+
+    .action-icon { background: none; border: none; cursor: pointer; padding: 5px; fill: #555; transition: .2s; }
+    .action-icon:hover.edit { fill: var(--gold); }
+    .action-icon:hover.delete { fill: #ff4444; }
+
+    .cinema-modal-content {
+      background: #151515;
+      width: 90%;
+      max-width: 550px;
+      padding: 30px;
+      border: 1px solid var(--gold);
+      border-radius: 20px;
+      animation: modalIn .3s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+      color: #eee;
+    }
+
+    html.light .cinema-modal-content { background: #fff; color: #111; }
+    @keyframes modalIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+
+    .cinema-paste-area {
+      border: 2px dashed #444;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      color: #888;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: .3s;
+      position: relative;
+      min-height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .cinema-paste-area.has-img { border-color: var(--gold); color: var(--gold); border-style: solid; }
+    #cinema-preview-box { max-height: 120px; max-width: 100%; border-radius: 5px; display: none; position: absolute; object-fit: cover; }
+    .cinema-paste-text { z-index: 1; font-size: .9rem; }
+    .cinema-paste-area.has-img .cinema-paste-text { display: none; }
+
+    .cinema-field {
+      width: 100%;
+      padding: 12px;
+      margin-top: 9px;
+      background: #000;
+      border: 1px solid #333;
+      color: #fff;
+      border-radius: 8px;
+      font-family: 'BNazanin';
+      font-size: 1rem;
+    }
+
+    html.light .cinema-field { background: #fffaf0; color: #111; border-color: rgba(180,83,9,.25); }
+    .cinema-field:focus { border-color: var(--gold); }
+  </style>
+</head>
+
+<body>
+  <section id="portalPage" class="app-page active">
+    <div class="portal-wrap">
+      <div class="portal-title">
+        <h1>کارتابل یکپارچه محتوا</h1>
+        <p>یک ورودی اصلی؛ دو کارتابل مستقل برای کتاب و فیلم/سریال</p>
+      </div>
+
+      <div class="portal-grid">
+        <div class="portal-card glass" onclick="openApp('books')">
+          <div class="portal-icon">📚</div>
+          <h2>کارتابل کتاب</h2>
+          <p>کتابخانه، صف خرید، کلیدواژه‌ها، عکس جلد، تعداد صفحات و درصد پیشرفت مطالعه</p>
+        </div>
+
+        <div class="portal-card glass" onclick="openApp('cinema')">
+          <div class="portal-icon">🎬</div>
+          <h2>کارتابل فیلم و سریال</h2>
+          <p>آرشیو اصلی، لیست تماشا، پوستر، خلاصه، نکات شخصی و وضعیت تماشا</p>
+        </div>
+      </div>
+
+      <div class="portal-actions">
+        <button onclick="toggleTheme()" class="theme-btn icon-btn" title="تغییر حالت روشن/تاریک">
+          <span class="moon text-xl">🌙</span>
+          <span class="sun text-xl">☀️</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="bookPage" class="app-page p-4 md:p-8">
+    <header class="max-w-7xl mx-auto flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center mb-10 glass p-4">
+      <div class="flex items-center justify-between md:justify-start gap-6">
+        <div>
+          <h1 class="text-xl md:text-2xl font-black text-[var(--gold)]">کارتابل شخصی کتاب</h1>
+          <p class="text-xs mt-1 text-[var(--muted)]">کتابخانه، صف خرید، کلیدواژه‌ها و پیشرفت مطالعه</p>
+        </div>
+
+        <nav class="hidden lg:flex gap-2 text-sm">
+          <button onclick="showBookSec('books')" id="nav-books" class="nav-btn px-4 py-2 rounded-xl gold-grad">کتاب‌ها</button>
+          <button onclick="showBookSec('shopping')" id="nav-shopping" class="nav-btn px-4 py-2 rounded-xl hover:text-[var(--gold)]">صف خرید</button>
+          <button onclick="showBookSec('keywords')" id="nav-keywords" class="nav-btn px-4 py-2 rounded-xl hover:text-[var(--gold)]">کلیدواژه‌ها</button>
+        </nav>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button onclick="openApp('portal')" class="top-back">بازگشت به منوی اصلی</button>
+        <button onclick="toggleTheme()" class="theme-btn icon-btn" title="تغییر حالت روشن/تاریک">
+          <span class="moon text-xl">🌙</span>
+          <span class="sun text-xl">☀️</span>
+        </button>
+        <button onclick="openBookModal('books')" class="gold-grad px-5 py-3 rounded-xl text-sm">+ افزودن کتاب</button>
+        <button onclick="openBookModal('shopping')" class="px-5 py-3 rounded-xl text-sm border border-[var(--line)] hover:border-[var(--gold)]">+ افزودن به صف خرید</button>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto">
+      <section class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div class="glass p-5"><p class="text-xs text-[var(--muted)]">کل کتاب‌ها</p><b id="statBooks" class="text-3xl text-[var(--gold)]">0</b></div>
+        <div class="glass p-5"><p class="text-xs text-[var(--muted)]">خوانده‌شده</p><b id="statDone" class="text-3xl text-[var(--gold)]">0</b></div>
+        <div class="glass p-5"><p class="text-xs text-[var(--muted)]">صف خرید</p><b id="statShop" class="text-3xl text-[var(--gold)]">0</b></div>
+        <div class="glass p-5"><p class="text-xs text-[var(--muted)]">کلیدواژه‌ها</p><b id="statKw" class="text-3xl text-[var(--gold)]">0</b></div>
+      </section>
+
+      <section id="sec-books" class="space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <h2 class="text-2xl font-black">کتابخانه من</h2>
+          <input id="searchBox" oninput="renderBooksApp()" class="input-style md:max-w-sm" placeholder="جستجو در عنوان، نویسنده یا کلیدواژه...">
+        </div>
+        <div id="bookGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        <div id="emptyBooks" class="glass p-10 text-center text-[var(--muted)] hidden-soft">هنوز کتابی ثبت نشده است.</div>
+      </section>
+
+      <section id="sec-shopping" class="space-y-6 hidden-soft">
+        <div class="flex justify-between items-center gap-3">
+          <h2 class="text-2xl font-black">کتاب‌های در صف خرید</h2>
+          <button onclick="openBookModal('shopping')" class="gold-grad px-5 py-3 rounded-xl text-sm">+ افزودن به لیست</button>
+        </div>
+        <div id="shoppingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        <div id="emptyShopping" class="glass p-10 text-center text-[var(--muted)] hidden-soft">صف خرید خالی است.</div>
+      </section>
+
+      <section id="sec-keywords" class="hidden-soft space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <h2 class="text-2xl font-black">واژه‌نامه و کلیدواژه‌های ذخیره‌شده</h2>
+          <button onclick="clearUnusedKeywords()" class="px-4 py-2 rounded-xl border border-[var(--line)] text-sm hover:border-[var(--gold)]">پاکسازی کلیدواژه‌های استفاده‌نشده</button>
+        </div>
+        <div id="kwList" class="glass p-5 flex flex-wrap gap-2"></div>
+      </section>
+    </main>
+  </section>
+
+  <section id="cinemaPage" class="app-page">
+    <div id="cinema-home-view" class="cinema-home-view">
+      <div style="width:min(1100px,100%); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <button class="top-back" onclick="openApp('portal')">بازگشت به منوی اصلی</button>
+        <button onclick="toggleTheme()" class="theme-btn icon-btn" title="تغییر حالت روشن/تاریک">
+          <span class="moon text-xl">🌙</span>
+          <span class="sun text-xl">☀️</span>
+        </button>
+      </div>
+
+      <h1 class="cinema-titr" style="font-size: clamp(2.4rem, 6vw, 3.8rem); text-shadow: 0 0 20px rgba(212,175,55,.2); text-align:center;">آرشیو سینمایی من</h1>
+      <div class="cinema-menu-container">
+        <div id="btn-cinema-watchlist" class="cinema-glass-card" onclick="cinemaGoTo('watchlist')">
+          <svg width="60" height="60" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
+          <h2 class="cinema-titr" style="color:#888; margin-top:15px; font-size:1.4rem;">لیست تماشا</h2>
+        </div>
+        <div id="btn-cinema-movies" class="cinema-glass-card" onclick="cinemaGoTo('movies')">
+          <svg width="80" height="80" viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
+          <h2 class="cinema-titr" style="font-size: 2rem; margin-top:15px;">فیلم‌های من</h2>
+        </div>
+      </div>
+      <div>
+        <button class="cinema-btn cinema-btn-outline" onclick="cinemaExportJSON()">پشتیبان‌گیری (Export JSON)</button>
+        <button class="cinema-btn cinema-btn-outline" onclick="document.getElementById('cinema-file-in').click()">بازیابی (Import JSON)</button>
+        <input type="file" id="cinema-file-in" style="display:none" accept="application/json" onchange="cinemaImportJSON(event)">
+      </div>
+    </div>
+
+    <div id="cinema-list-view" class="cinema-page-view">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; gap:12px; flex-wrap:wrap;">
+        <h1 id="cinema-view-title" class="cinema-titr" style="font-size: 2.5rem;"></h1>
+        <div>
+          <button class="cinema-btn cinema-btn-back" onclick="cinemaGoTo('home')">بازگشت</button>
+          <button class="cinema-btn cinema-btn-gold" onclick="cinemaShowAdd()">افزودن جدید +</button>
+        </div>
+      </div>
+
+      <div class="cinema-stats-bar">
+        <div class="cinema-stat-item"><div id="cinema-stat-total" class="cinema-stat-val">0</div><div class="cinema-stat-label">کل عناوین</div></div>
+        <div class="cinema-stat-item"><div id="cinema-stat-seen" class="cinema-stat-val seen">0</div><div class="cinema-stat-label">دیده شده</div></div>
+        <div class="cinema-stat-item"><div id="cinema-stat-waiting" class="cinema-stat-val waiting">0</div><div class="cinema-stat-label">در انتظار تماشا</div></div>
+      </div>
+
+      <div id="cinema-main-grid" class="cinema-grid"></div>
+    </div>
+  </section>
+
+  <div id="bookModal" class="modal" onclick="closeBookModal()">
+    <div class="glass p-5 md:p-8 w-full max-w-5xl max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 id="mTitle" class="text-2xl font-black text-[var(--gold)]">افزودن کتاب</h2>
+          <p id="mSub" class="text-xs mt-1 text-[var(--muted)]">اطلاعات را وارد کن و ذخیره بزن.</p>
+        </div>
+        <button onclick="closeBookModal()" class="icon-btn text-xl">×</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-7">
+        <div class="space-y-4">
+          <div id="bookDropZone" class="cover-box border-2 border-dashed border-[var(--line)] h-64 rounded-3xl flex flex-col items-center justify-center relative overflow-hidden text-center p-4" tabindex="0">
+            <input id="imgInput" type="file" accept="image/*" class="hidden" onchange="handleBookFileInput(event)">
+            <img id="preview" alt="پیش‌نمایش جلد" class="absolute inset-0 w-full h-full object-cover hidden-soft">
+            <div id="coverHint" class="space-y-3 text-[var(--muted)]">
+              <div class="text-5xl">🖼️</div>
+              <p class="font-bold text-sm">عکس جلد را آپلود کن، بکش و رها کن، یا با Ctrl+V / Paste وارد کن</p>
+              <button type="button" onclick="document.getElementById('imgInput').click()" class="gold-grad px-5 py-2 rounded-xl text-sm">انتخاب عکس</button>
+            </div>
+          </div>
+
+          <input type="text" id="title" placeholder="عنوان کتاب" class="input-style">
+          <input type="text" id="author" placeholder="نویسنده" class="input-style">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="number" id="totalP" min="0" placeholder="تعداد کل صفحات" class="input-style">
+            <input type="number" id="readP" min="0" placeholder="صفحات خوانده‌شده" class="input-style">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="text" id="publisher" placeholder="ناشر / مترجم / نسخه" class="input-style">
+            <input type="text" id="buyLink" placeholder="لینک خرید یا توضیح خرید" class="input-style">
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <textarea id="notes" class="input-style h-36" placeholder="یادداشت‌ها، پاراگراف‌ها و نکات مهم..."></textarea>
+
+          <div class="relative">
+            <label class="block text-xs mb-2 text-[var(--muted)]">کلیدواژه‌ها</label>
+            <div class="input-style min-h-[54px] p-2 flex flex-wrap gap-2 items-center" onclick="document.getElementById('kwInput').focus()">
+              <div id="kwChips" class="flex flex-wrap gap-2"></div>
+              <input id="kwInput" class="bg-transparent outline-none flex-1 min-w-[120px] p-1" placeholder="کلمه را بنویس و Enter بزن" onkeydown="keywordKeydown(event)" oninput="showKeywordSuggestions()">
+            </div>
+            <div id="kwSuggest" class="suggestion-box"></div>
+            <p class="text-[11px] mt-2 text-[var(--muted)]">هر تعداد کلیدواژه می‌توانی وارد کنی؛ تکراری‌ها ذخیره نمی‌شوند و هنگام تایپ پیشنهاد داده می‌شوند.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="input-style flex items-center gap-3 cursor-pointer">
+              <input id="doneCheck" type="checkbox" class="w-5 h-5 accent-[var(--gold)]">
+              <span>این کتاب خوانده شده است</span>
+            </label>
+            <label class="input-style flex items-center gap-3 cursor-pointer">
+              <input id="moveToBooks" type="checkbox" class="w-5 h-5 accent-[var(--gold)]">
+              <span>بعد از ذخیره در کتابخانه باشد</span>
+            </label>
+          </div>
+
+          <button onclick="saveBookItem()" class="gold-grad w-full py-4 rounded-2xl">ذخیره / اعمال</button>
+          <button id="deleteFromModal" onclick="deleteBookEditingItem()" class="hidden-soft w-full py-3 rounded-2xl border border-red-500 text-red-500 hover:bg-red-500/10">حذف این مورد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cinema-add-modal" class="cinema-modal" onclick="cinemaHideAdd()">
+    <div class="cinema-modal-content" onclick="event.stopPropagation()">
+      <h2 id="cinema-modal-title" class="cinema-titr" style="margin-bottom:15px;">افزودن اثر جدید</h2>
+      <input type="hidden" id="cinema-f-id">
+      <input class="cinema-field" type="text" id="cinema-f-title" placeholder="نام فیلم، سریال یا مستند">
+      <input class="cinema-field" type="number" id="cinema-f-year" placeholder="سال تولید">
+
+      <div id="cinema-paste-zone" class="cinema-paste-area">
+        <div class="cinema-paste-text">برای بارگذاری عکس، آن را اینجا Paste کنید (Ctrl+V) <br> یا کلیک کنید</div>
+        <img id="cinema-preview-box" alt="پیش‌نمایش پوستر">
+        <input type="file" id="cinema-f-poster" style="display:none" accept="image/*">
+      </div>
+
+      <select class="cinema-field" id="cinema-f-type">
+        <option value="movie">سینمایی</option>
+        <option value="series">سریال</option>
+        <option value="doc">مستند</option>
+      </select>
+      <textarea class="cinema-field" id="cinema-f-desc" placeholder="خلاصه کوتاه" rows="2"></textarea>
+      <textarea class="cinema-field" id="cinema-f-notes" placeholder="نکات شما" rows="2"></textarea>
+
+      <div style="display:flex; gap:10px; margin-top:20px;">
+        <button id="cinema-btn-save" class="cinema-btn cinema-btn-gold" style="flex:1" onclick="cinemaSaveData()">ذخیره</button>
+        <button class="cinema-btn cinema-btn-back" style="flex:1; margin:0;" onclick="cinemaHideAdd()">انصراف</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cinema-desc-modal" class="cinema-modal" onclick="this.classList.remove('active')">
+    <div class="cinema-modal-content" onclick="event.stopPropagation()">
+      <h2 class="cinema-titr" style="margin-bottom:15px;">خلاصه کامل</h2>
+      <p id="cinema-full-desc-text" style="font-size:1.1rem; color:var(--muted); line-height:1.8; white-space: pre-wrap;"></p>
+      <div style="margin-top:20px; text-align:center;">
+        <button class="cinema-btn cinema-btn-back" style="margin:0;" onclick="document.getElementById('cinema-desc-modal').classList.remove('active')">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast glass px-5 py-3 text-sm"></div>
+
+  <script>
+    const BOOK_STORAGE_KEY = 'book_dashboard_complete_v2';
+    const BOOK_OLD_KEY = 'my_db';
+    const CINEMA_STORAGE_KEY = 'movie_db_final';
+    const THEME_KEY = 'unified_dashboard_theme_v1';
+
+    let bookDb = loadBookDB();
+    let bookCurrentType = 'books';
+    let bookEditing = null;
+    let bookImgData = '';
+    let selectedKeywords = [];
+
+    let cinemaDb = loadCinemaDB();
+    let cinemaCurrentMode = 'movies';
+    let cinemaPastedImage = null;
+    let cinemaEditingId = null;
+
+    let appRoute = { app: 'portal', bookSec: 'books', cinemaSec: 'home' };
+    let routeSilent = false;
+
+    function routeHash(route) {
+      if (route.app === 'books') return '#books-' + (route.bookSec || 'books');
+      if (route.app === 'cinema') return '#cinema-' + (route.cinemaSec || 'home');
+      return '#home';
+    }
+
+    function pushAppRoute() {
+      if (routeSilent) return;
+      history.pushState({ ...appRoute }, '', routeHash(appRoute));
+    }
+
+    function replaceAppRoute() {
+      history.replaceState({ ...appRoute }, '', routeHash(appRoute));
+    }
+
+    function openApp(app, fromHistory = false) {
+      if (fromHistory) routeSilent = true;
+      appRoute.app = app === 'books' || app === 'cinema' ? app : 'portal';
+
+      ['portalPage', 'bookPage', 'cinemaPage'].forEach(id => document.getElementById(id).classList.remove('active'));
+      if (app === 'books') {
+        document.getElementById('bookPage').classList.add('active');
+        showBookSec(appRoute.bookSec || 'books');
+        renderBooksApp();
+      } else if (app === 'cinema') {
+        document.getElementById('cinemaPage').classList.add('active');
+        cinemaGoTo(appRoute.cinemaSec || 'home');
+      } else {
+        document.getElementById('portalPage').classList.add('active');
+      }
+
+      if (!fromHistory) pushAppRoute();
+      routeSilent = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function applyTheme() {
+      const theme = localStorage.getItem(THEME_KEY) || localStorage.getItem('book_dashboard_theme_v2') || 'dark';
+      document.documentElement.classList.toggle('light', theme === 'light');
+      document.documentElement.classList.toggle('dark', theme !== 'light');
+    }
+
+    function toggleTheme() {
+      const isLight = document.documentElement.classList.toggle('light');
+      document.documentElement.classList.toggle('dark', !isLight);
+      localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark');
+      localStorage.setItem('book_dashboard_theme_v2', isLight ? 'light' : 'dark');
+      toast(isLight ? 'حالت روشن فعال شد' : 'حالت تاریک فعال شد');
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>'"]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[s]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHTML(str).replace(/`/g, '&#96;');
+    }
+
+    function uniqueWords(words) {
+      const seen = new Set();
+      return words
+        .map(w => String(w || '').trim())
+        .filter(Boolean)
+        .filter(w => {
+          const key = w.toLocaleLowerCase('fa-IR');
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+    }
+
+    /* کتاب */
+    function loadBookDB() {
+      const fallback = { books: [], shopping: [], keywords: [] };
+      try {
+        const old = JSON.parse(localStorage.getItem(BOOK_OLD_KEY) || 'null');
+        const fresh = JSON.parse(localStorage.getItem(BOOK_STORAGE_KEY) || 'null');
+        const data = fresh || old || fallback;
+        return normalizeBookDB(data);
+      } catch {
+        return fallback;
+      }
+    }
+
+    function normalizeBookDB(data) {
+      const clean = {
+        books: Array.isArray(data.books) ? data.books : [],
+        shopping: Array.isArray(data.shopping) ? data.shopping : [],
+        keywords: Array.isArray(data.keywords) ? data.keywords : []
+      };
+      clean.books = clean.books.map(normalizeBookItem);
+      clean.shopping = clean.shopping.map(normalizeBookItem);
+      const allKw = [...clean.keywords, ...clean.books.flatMap(x => x.kws || []), ...clean.shopping.flatMap(x => x.kws || [])];
+      clean.keywords = uniqueWords(allKw);
+      return clean;
+    }
+
+    function normalizeBookItem(x) {
+      return {
+        id: x.id || Date.now() + Math.floor(Math.random() * 9999),
+        title: x.title || '',
+        author: x.author || '',
+        publisher: x.publisher || '',
+        buyLink: x.buyLink || '',
+        total: Math.max(0, parseInt(x.total || 0)),
+        read: Math.max(0, parseInt(x.read || 0)),
+        notes: x.notes || '',
+        kws: uniqueWords(x.kws || []),
+        img: x.img || '',
+        done: Boolean(x.done),
+        createdAt: x.createdAt || new Date().toISOString(),
+        updatedAt: x.updatedAt || new Date().toISOString()
+      };
+    }
+
+    function persistBookDB() {
+      bookDb.keywords = uniqueWords([...bookDb.keywords, ...bookDb.books.flatMap(x => x.kws), ...bookDb.shopping.flatMap(x => x.kws)]);
+      localStorage.setItem(BOOK_STORAGE_KEY, JSON.stringify(bookDb));
+    }
+
+    function showBookSec(id) {
+      appRoute.app = 'books';
+      appRoute.bookSec = id;
+      ['books', 'shopping', 'keywords'].forEach(sec => {
+        document.getElementById('sec-' + sec).classList.toggle('hidden-soft', sec !== id);
+        const btn = document.getElementById('nav-' + sec);
+        if (btn) {
+          btn.classList.toggle('gold-grad', sec === id);
+          btn.classList.toggle('hover:text-[var(--gold)]', sec !== id);
+        }
+      });
+      renderBooksApp();
+      pushAppRoute();
+    }
+
+    function openBookModal(type, id = null) {
+      bookCurrentType = type;
+      bookEditing = id ? { type, id } : null;
+      bookImgData = '';
+      selectedKeywords = [];
+      clearBookForm(false);
+
+      const isShopping = type === 'shopping';
+      document.getElementById('mTitle').textContent = bookEditing ? 'ویرایش مورد' : (isShopping ? 'افزودن به صف خرید' : 'افزودن کتاب به کتابخانه');
+      document.getElementById('mSub').textContent = isShopping ? 'این مورد در بخش کتاب‌های در صف خرید ذخیره می‌شود.' : 'اطلاعات کتاب، صفحات و کلیدواژه‌ها را کامل وارد کن.';
+      document.getElementById('moveToBooks').checked = !isShopping;
+      document.getElementById('moveToBooks').parentElement.style.display = isShopping ? 'flex' : 'none';
+      document.getElementById('deleteFromModal').classList.toggle('hidden-soft', !bookEditing);
+
+      if (bookEditing) {
+        const item = bookDb[type].find(x => x.id === id);
+        if (item) fillBookForm(item);
+      }
+
+      document.getElementById('bookModal').classList.add('active');
+      setTimeout(() => document.getElementById('title').focus(), 80);
+    }
+
+    function closeBookModal() {
+      document.getElementById('bookModal').classList.remove('active');
+      bookEditing = null;
+      clearBookForm(true);
+    }
+
+    function clearBookForm(resetImage = true) {
+      ['title','author','publisher','buyLink','totalP','readP','notes','kwInput'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('doneCheck').checked = false;
+      document.getElementById('moveToBooks').checked = false;
+      selectedKeywords = [];
+      renderKwChips();
+      hideKeywordSuggestions();
+      if (resetImage) bookImgData = '';
+      const preview = document.getElementById('preview');
+      preview.src = '';
+      preview.classList.add('hidden-soft');
+      document.getElementById('coverHint').classList.remove('hidden-soft');
+      document.getElementById('imgInput').value = '';
+    }
+
+    function fillBookForm(item) {
+      document.getElementById('title').value = item.title;
+      document.getElementById('author').value = item.author;
+      document.getElementById('publisher').value = item.publisher || '';
+      document.getElementById('buyLink').value = item.buyLink || '';
+      document.getElementById('totalP').value = item.total || '';
+      document.getElementById('readP').value = item.read || '';
+      document.getElementById('notes').value = item.notes || '';
+      document.getElementById('doneCheck').checked = item.done || false;
+      selectedKeywords = uniqueWords(item.kws || []);
+      renderKwChips();
+      bookImgData = item.img || '';
+      if (bookImgData) showBookPreview(bookImgData);
+    }
+
+    function showBookPreview(src) {
+      const preview = document.getElementById('preview');
+      preview.src = src;
+      preview.classList.remove('hidden-soft');
+      document.getElementById('coverHint').classList.add('hidden-soft');
+    }
+
+    function readBookImageFile(file) {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        toast('فقط فایل عکس قابل قبول است.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = e => {
+        bookImgData = e.target.result;
+        showBookPreview(bookImgData);
+        toast('عکس اضافه شد.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleBookFileInput(e) { readBookImageFile(e.target.files[0]); }
+
+    function keywordKeydown(e) {
+      if (['Enter', ',', 'Tab'].includes(e.key)) {
+        e.preventDefault();
+        addKeyword(e.target.value);
+        e.target.value = '';
+        hideKeywordSuggestions();
+      } else if (e.key === 'Backspace' && !e.target.value && selectedKeywords.length) {
+        selectedKeywords.pop();
+        renderKwChips();
+      }
+    }
+
+    function addKeyword(word) {
+      const clean = String(word || '').replace(/،|,/g, '').trim();
+      if (!clean) return;
+      const exists = selectedKeywords.some(w => w.toLocaleLowerCase('fa-IR') === clean.toLocaleLowerCase('fa-IR'));
+      if (exists) {
+        toast('این کلیدواژه قبلاً برای این کتاب وارد شده است.');
+        return;
+      }
+      selectedKeywords.push(clean);
+      bookDb.keywords = uniqueWords([...bookDb.keywords, clean]);
+      persistBookDB();
+      renderKwChips();
+    }
+
+    function removeKeyword(word) {
+      selectedKeywords = selectedKeywords.filter(w => w !== word);
+      renderKwChips();
+    }
+
+    function renderKwChips() {
+      const el = document.getElementById('kwChips');
+      if (!el) return;
+      el.innerHTML = selectedKeywords.map(w => `
+        <span class="chip">${escapeHTML(w)} <button type="button" onclick="removeKeyword('${escapeAttr(w)}')">×</button></span>
+      `).join('');
+    }
+
+    function showKeywordSuggestions() {
+      const input = document.getElementById('kwInput');
+      const q = input.value.trim().toLocaleLowerCase('fa-IR');
+      const box = document.getElementById('kwSuggest');
+      if (!q) return hideKeywordSuggestions();
+      const suggestions = bookDb.keywords
+        .filter(w => w.toLocaleLowerCase('fa-IR').includes(q))
+        .filter(w => !selectedKeywords.some(x => x.toLocaleLowerCase('fa-IR') === w.toLocaleLowerCase('fa-IR')))
+        .slice(0, 10);
+      if (!suggestions.length) return hideKeywordSuggestions();
+      box.innerHTML = suggestions.map(w => `<button type="button" onclick="chooseSuggestion('${escapeAttr(w)}')">${escapeHTML(w)}</button>`).join('');
+      box.classList.add('active');
+    }
+
+    function chooseSuggestion(word) {
+      addKeyword(word);
+      document.getElementById('kwInput').value = '';
+      hideKeywordSuggestions();
+      document.getElementById('kwInput').focus();
+    }
+
+    function hideKeywordSuggestions() {
+      const el = document.getElementById('kwSuggest');
+      if (el) el.classList.remove('active');
+    }
+
+    function collectBookForm() {
+      const pending = document.getElementById('kwInput').value.trim();
+      if (pending) {
+        addKeyword(pending);
+        document.getElementById('kwInput').value = '';
+      }
+
+      const total = Math.max(0, parseInt(document.getElementById('totalP').value || 0));
+      let read = Math.max(0, parseInt(document.getElementById('readP').value || 0));
+      if (total > 0) read = Math.min(read, total);
+      const done = document.getElementById('doneCheck').checked || (total > 0 && read >= total);
+
+      return normalizeBookItem({
+        id: bookEditing ? bookEditing.id : Date.now(),
+        title: document.getElementById('title').value.trim(),
+        author: document.getElementById('author').value.trim(),
+        publisher: document.getElementById('publisher').value.trim(),
+        buyLink: document.getElementById('buyLink').value.trim(),
+        total,
+        read: done && total > 0 ? total : read,
+        notes: document.getElementById('notes').value.trim(),
+        kws: selectedKeywords,
+        img: bookImgData,
+        done,
+        createdAt: bookEditing ? (bookDb[bookEditing.type].find(x => x.id === bookEditing.id)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+    }
+
+    function saveBookItem() {
+      const item = collectBookForm();
+      if (!item.title) {
+        toast('عنوان کتاب را وارد کن.');
+        return;
+      }
+
+      let targetType = bookCurrentType;
+      if (bookCurrentType === 'shopping' && document.getElementById('moveToBooks').checked) targetType = 'books';
+
+      if (bookEditing) {
+        bookDb[bookEditing.type] = bookDb[bookEditing.type].filter(x => x.id !== bookEditing.id);
+      }
+
+      bookDb[targetType].unshift(item);
+      persistBookDB();
+      renderBooksApp();
+      closeBookModal();
+      toast('ذخیره شد.');
+    }
+
+    function deleteBookEditingItem() {
+      if (!bookEditing) return;
+      deleteBookItem(bookEditing.type, bookEditing.id, false);
+      closeBookModal();
+      toast('حذف شد.');
+    }
+
+    function deleteBookItem(type, id, ask = true) {
+      if (ask && !confirm('مطمئنی حذف شود؟')) return;
+      bookDb[type] = bookDb[type].filter(x => x.id !== id);
+      persistBookDB();
+      renderBooksApp();
+    }
+
+    function toggleBookDone(id) {
+      const b = bookDb.books.find(x => x.id === id);
+      if (!b) return;
+      b.done = !b.done;
+      if (b.done && b.total > 0) b.read = b.total;
+      b.updatedAt = new Date().toISOString();
+      persistBookDB();
+      renderBooksApp();
+    }
+
+    function setReadPages(id, value) {
+      const b = bookDb.books.find(x => x.id === id);
+      if (!b) return;
+      const val = Math.max(0, parseInt(value || 0));
+      b.read = b.total > 0 ? Math.min(val, b.total) : val;
+      b.done = b.total > 0 && b.read >= b.total;
+      b.updatedAt = new Date().toISOString();
+      persistBookDB();
+      renderBooksApp();
+    }
+
+    function addReadPages(id, amount) {
+      const b = bookDb.books.find(x => x.id === id);
+      if (!b) return;
+      setReadPages(id, (b.read || 0) + amount);
+    }
+
+    function moveShoppingToBooks(id) {
+      const item = bookDb.shopping.find(x => x.id === id);
+      if (!item) return;
+      bookDb.shopping = bookDb.shopping.filter(x => x.id !== id);
+      bookDb.books.unshift({ ...item, id: Date.now(), updatedAt: new Date().toISOString() });
+      persistBookDB();
+      renderBooksApp();
+      toast('به کتابخانه منتقل شد.');
+    }
+
+    function percentOfBook(b) {
+      if (!b.total || b.total <= 0) return 0;
+      return Math.max(0, Math.min(100, Math.round((b.read / b.total) * 100)));
+    }
+
+    function bookCoverMarkup(item, size = 'h-48') {
+      if (item.img) return `<img src="${item.img}" class="w-full ${size} object-cover rounded-2xl cover-img" alt="جلد ${escapeHTML(item.title)}">`;
+      return `<div class="w-full ${size} rounded-2xl cover-img flex items-center justify-center text-5xl">📚</div>`;
+    }
+
+    function bookItemMatchesSearch(item, q) {
+      if (!q) return true;
+      const hay = [item.title, item.author, item.publisher, item.notes, ...(item.kws || [])].join(' ').toLocaleLowerCase('fa-IR');
+      return hay.includes(q.toLocaleLowerCase('fa-IR'));
+    }
+
+    function renderBooksApp() {
+      renderBookStats();
+      renderBookCards();
+      renderShoppingCards();
+      renderKeywordsPage();
+    }
+
+    function renderBookStats() {
+      document.getElementById('statBooks').textContent = bookDb.books.length;
+      document.getElementById('statDone').textContent = bookDb.books.filter(x => x.done).length;
+      document.getElementById('statShop').textContent = bookDb.shopping.length;
+      document.getElementById('statKw').textContent = bookDb.keywords.length;
+    }
+
+    function renderBookCards() {
+      const q = document.getElementById('searchBox')?.value || '';
+      const items = bookDb.books.filter(b => bookItemMatchesSearch(b, q));
+      const grid = document.getElementById('bookGrid');
+      document.getElementById('emptyBooks').classList.toggle('hidden-soft', items.length > 0);
+      grid.innerHTML = items.map(b => {
+        const percent = percentOfBook(b);
+        return `
+          <article class="book-card glass p-4 flex flex-col gap-3">
+            ${bookCoverMarkup(b, 'h-52')}
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h3 class="font-black text-[var(--gold)] truncate">${escapeHTML(b.title)}</h3>
+                <p class="text-xs text-[var(--muted)] mt-1 truncate">${escapeHTML(b.author || 'نویسنده نامشخص')}</p>
+              </div>
+              <label class="flex items-center gap-1 text-xs cursor-pointer shrink-0" title="خوانده شده">
+                <input type="checkbox" ${b.done ? 'checked' : ''} onchange="toggleBookDone(${b.id})" class="w-5 h-5 accent-[var(--gold)]"> تیک
+              </label>
+            </div>
+            ${b.publisher ? `<p class="text-[11px] text-[var(--muted)]">${escapeHTML(b.publisher)}</p>` : ''}
+            <div class="space-y-2 mt-1">
+              <div class="flex justify-between text-[11px] text-[var(--muted)]"><span>${percent}% تکمیل</span><span>${b.read || 0} / ${b.total || 0} صفحه</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${percent}%"></div></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <input type="number" min="0" value="${b.read || 0}" onchange="setReadPages(${b.id}, this.value)" class="input-style col-span-2 text-sm" title="صفحات خوانده شده">
+              <button onclick="addReadPages(${b.id}, 5)" class="rounded-xl border border-[var(--line)] text-xs hover:border-[var(--gold)]">+۵ صفحه</button>
+            </div>
+            ${b.kws?.length ? `<div class="flex flex-wrap gap-1">${b.kws.map(k => `<span class="chip">${escapeHTML(k)}</span>`).join('')}</div>` : ''}
+            ${b.notes ? `<p class="text-xs text-[var(--muted)] line-clamp-3">${escapeHTML(b.notes)}</p>` : ''}
+            <div class="grid grid-cols-2 gap-2 mt-auto pt-2">
+              <button onclick="openBookModal('books', ${b.id})" class="py-2 rounded-xl border border-[var(--line)] hover:border-[var(--gold)] text-sm">ویرایش</button>
+              <button onclick="deleteBookItem('books', ${b.id})" class="py-2 rounded-xl border border-red-500 text-red-500 hover:bg-red-500/10 text-sm">حذف</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderShoppingCards() {
+      const grid = document.getElementById('shoppingGrid');
+      document.getElementById('emptyShopping').classList.toggle('hidden-soft', bookDb.shopping.length > 0);
+      grid.innerHTML = bookDb.shopping.map(s => `
+        <article class="glass p-4 flex flex-col gap-3">
+          ${bookCoverMarkup(s, 'h-40')}
+          <div><h3 class="font-black text-[var(--gold)] truncate">${escapeHTML(s.title)}</h3><p class="text-xs text-[var(--muted)] mt-1 truncate">${escapeHTML(s.author || 'نویسنده نامشخص')}</p></div>
+          ${s.buyLink ? `<p class="text-[11px] text-[var(--muted)] break-words">${escapeHTML(s.buyLink)}</p>` : ''}
+          ${s.kws?.length ? `<div class="flex flex-wrap gap-1">${s.kws.map(k => `<span class="chip">${escapeHTML(k)}</span>`).join('')}</div>` : ''}
+          <div class="grid grid-cols-3 gap-2 mt-auto pt-2">
+            <button onclick="moveShoppingToBooks(${s.id})" class="py-2 rounded-xl gold-grad text-xs">خریدم</button>
+            <button onclick="openBookModal('shopping', ${s.id})" class="py-2 rounded-xl border border-[var(--line)] hover:border-[var(--gold)] text-xs">ویرایش</button>
+            <button onclick="deleteBookItem('shopping', ${s.id})" class="py-2 rounded-xl border border-red-500 text-red-500 hover:bg-red-500/10 text-xs">حذف</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderKeywordsPage() {
+      const list = document.getElementById('kwList');
+      if (!bookDb.keywords.length) {
+        list.innerHTML = '<p class="text-[var(--muted)]">هنوز کلیدواژه‌ای ذخیره نشده است.</p>';
+        return;
+      }
+      list.innerHTML = bookDb.keywords.map(k => `<span class="chip">${escapeHTML(k)}</span>`).join('');
+    }
+
+    function clearUnusedKeywords() {
+      const used = uniqueWords([...bookDb.books.flatMap(x => x.kws), ...bookDb.shopping.flatMap(x => x.kws)]);
+      bookDb.keywords = used;
+      persistBookDB();
+      renderBooksApp();
+      toast('کلیدواژه‌های استفاده‌نشده پاک شد.');
+    }
+
+    /* سینما */
+    function loadCinemaDB() {
+      try {
+        const local = localStorage.getItem(CINEMA_STORAGE_KEY);
+        const data = local ? JSON.parse(local) : { movies: [], watchlist: [] };
+        if (!Array.isArray(data.movies)) data.movies = [];
+        if (!Array.isArray(data.watchlist)) data.watchlist = [];
+        return data;
+      } catch {
+        return { movies: [], watchlist: [] };
+      }
+    }
+
+    function persistCinemaDB() {
+      localStorage.setItem(CINEMA_STORAGE_KEY, JSON.stringify(cinemaDb));
+    }
+
+    function cinemaGoTo(page) {
+      appRoute.app = 'cinema';
+      appRoute.cinemaSec = page;
+      document.getElementById('cinema-home-view').style.display = (page === 'home') ? 'flex' : 'none';
+      document.getElementById('cinema-list-view').style.display = (page === 'home') ? 'none' : 'block';
+      if (page !== 'home') {
+        cinemaCurrentMode = page;
+        cinemaRender();
+      }
+      pushAppRoute();
+    }
+
+    function cinemaShowAdd() {
+      cinemaEditingId = null;
+      cinemaPastedImage = null;
+      document.getElementById('cinema-modal-title').innerText = 'افزودن اثر جدید';
+      document.getElementById('cinema-btn-save').innerText = 'ذخیره در آرشیو';
+      document.getElementById('cinema-f-id').value = '';
+      document.getElementById('cinema-f-title').value = '';
+      document.getElementById('cinema-f-year').value = '';
+      document.getElementById('cinema-f-desc').value = '';
+      document.getElementById('cinema-f-notes').value = '';
+      document.getElementById('cinema-f-type').value = 'movie';
+      cinemaUpdatePastePreview();
+      document.getElementById('cinema-add-modal').classList.add('active');
+    }
+
+    function cinemaHideAdd() {
+      document.getElementById('cinema-add-modal').classList.remove('active');
+    }
+
+    function cinemaReadPosterFile(file) {
+      if (!file || !file.type || !file.type.startsWith('image/')) return toast('فقط فایل عکس قابل قبول است.');
+      const reader = new FileReader();
+      reader.onload = ev => {
+        cinemaPastedImage = ev.target.result;
+        cinemaUpdatePastePreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function cinemaUpdatePastePreview() {
+      const preview = document.getElementById('cinema-preview-box');
+      if (cinemaPastedImage) {
+        preview.src = cinemaPastedImage;
+        preview.style.display = 'block';
+        document.getElementById('cinema-paste-zone').classList.add('has-img');
+      } else {
+        preview.removeAttribute('src');
+        preview.style.display = 'none';
+        document.getElementById('cinema-paste-zone').classList.remove('has-img');
+      }
+    }
+
+    function cinemaSaveData() {
+      const title = document.getElementById('cinema-f-title').value.trim();
+      if (!title) return alert('نام اثر الزامی است');
+
+      const movieData = {
+        title,
+        year: document.getElementById('cinema-f-year').value,
+        type: document.getElementById('cinema-f-type').value,
+        desc: document.getElementById('cinema-f-desc').value,
+        notes: document.getElementById('cinema-f-notes').value,
+        poster: cinemaPastedImage
+      };
+
+      if (cinemaEditingId) {
+        const index = cinemaDb[cinemaCurrentMode].findIndex(i => i.id === cinemaEditingId);
+        if (index !== -1) cinemaDb[cinemaCurrentMode][index] = { ...cinemaDb[cinemaCurrentMode][index], ...movieData };
+      } else {
+        cinemaDb[cinemaCurrentMode].push({ id: Date.now(), ...movieData, watched: false });
+      }
+
+      persistCinemaDB();
+      cinemaHideAdd();
+      cinemaRender();
+    }
+
+    function cinemaUpdateStats() {
+      const total = cinemaDb[cinemaCurrentMode].length;
+      const seen = cinemaDb[cinemaCurrentMode].filter(i => i.watched).length;
+      const waiting = total - seen;
+      document.getElementById('cinema-stat-total').innerText = total;
+      document.getElementById('cinema-stat-seen').innerText = seen;
+      document.getElementById('cinema-stat-waiting').innerText = waiting;
+    }
+
+    function cinemaGetTypeMeta(type) {
+      switch(type) {
+        case 'series': return { text: 'سریال', icon: '<path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/>' };
+        case 'doc': return { text: 'مستند', icon: '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>' };
+        default: return { text: 'سینمایی', icon: '<path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/>' };
+      }
+    }
+
+    function cinemaShowFullDesc(desc) {
+      if (!desc) return;
+      document.getElementById('cinema-full-desc-text').innerText = desc;
+      document.getElementById('cinema-desc-modal').classList.add('active');
+    }
+
+    function cinemaRender() {
+      const grid = document.getElementById('cinema-main-grid');
+      grid.innerHTML = '';
+      document.getElementById('cinema-view-title').innerText = cinemaCurrentMode === 'movies' ? 'آرشیو اصلی' : 'لیست تماشا';
+      cinemaUpdateStats();
+
+      const sortedList = [...cinemaDb[cinemaCurrentMode]].sort((a, b) => Number(b.watched) - Number(a.watched));
+
+      sortedList.forEach(item => {
+        const typeMeta = cinemaGetTypeMeta(item.type);
+        const desc = String(item.desc || '');
+        const notes = String(item.notes || '');
+        const card = document.createElement('div');
+        card.className = `movie-card ${item.watched ? 'is-watched' : 'is-not-watched'}`;
+        card.innerHTML = `
+          <div class="poster-container">
+            ${item.poster ? `<img src="${item.poster}" class="poster-img" alt="پوستر ${escapeHTML(item.title)}">` : `<div class="poster-img" style="display:flex;align-items:center;justify-content:center;color:#555;font-size:3rem;">🎬</div>`}
+          </div>
+          <div class="info-section">
+            <div style="display:flex; justify-content:space-between; align-items:start;">
+              <div class="status-badge">${item.watched ? 'دیده شده ✓' : 'در انتظار تماشا'}</div>
+              <div style="display:flex; gap:5px;">
+                <button class="action-icon edit" onclick="cinemaEditItem(${item.id})" title="ویرایش">
+                  <svg width="16" height="16" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                </button>
+                <button class="action-icon delete" onclick="cinemaDel(${item.id})" title="حذف">
+                  <svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                </button>
+              </div>
+            </div>
+            <h2 class="cinema-titr" style="font-size:1.6rem; margin-top:5px; margin-bottom:15px;">${escapeHTML(item.title)}</h2>
+            <div class="meta-container">
+              <div class="meta-box" title="سال تولید"><svg class="meta-icon" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg><span class="meta-text">${escapeHTML(item.year || '---')}</span></div>
+              <div class="meta-box" title="نوع اثر"><svg class="meta-icon" viewBox="0 0 24 24">${typeMeta.icon}</svg><span class="meta-text">${typeMeta.text}</span></div>
+            </div>
+            <div style="cursor:pointer;" onclick="cinemaShowFullDesc(this.dataset.desc)" data-desc="${escapeAttr(desc)}">
+              <p style="font-size:.95rem; color:var(--muted); line-height:1.7; height:4.8em; overflow:hidden; position:relative;">${escapeHTML(desc.substring(0, 120))}${desc.length > 120 ? '...' : ''}</p>
+              ${desc.length > 120 ? '<span style="color:var(--gold); font-size:.8rem; font-weight:bold;">[مشاهده کامل خلاصه...]</span>' : ''}
+            </div>
+            <div style="margin-top:20px; padding-top:15px; border-top:1px solid rgba(212,175,55,.16); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <label style="cursor:pointer; color:var(--gold); font-weight:bold; user-select:none; font-size:1rem;"><input type="checkbox" ${item.watched ? 'checked' : ''} onchange="cinemaTgl(${item.id})" style="margin-left:8px; transform:scale(1.3); width:auto;"> تماشا شد</label>
+              <button class="cinema-btn cinema-btn-outline" style="padding:6px 15px; font-size:.8rem;" onclick="alert('نکات شما:\n${escapeAttr(notes)}')">مشاهده نکات شخصی</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function cinemaEditItem(id) {
+      const item = cinemaDb[cinemaCurrentMode].find(i => i.id === id);
+      if (!item) return;
+      cinemaEditingId = id;
+      cinemaPastedImage = item.poster;
+      document.getElementById('cinema-modal-title').innerText = 'ویرایش اطلاعات';
+      document.getElementById('cinema-btn-save').innerText = 'اعمال تغییرات';
+      document.getElementById('cinema-f-id').value = item.id;
+      document.getElementById('cinema-f-title').value = item.title;
+      document.getElementById('cinema-f-year').value = item.year;
+      document.getElementById('cinema-f-desc').value = item.desc;
+      document.getElementById('cinema-f-notes').value = item.notes;
+      document.getElementById('cinema-f-type').value = item.type;
+      cinemaUpdatePastePreview();
+      document.getElementById('cinema-add-modal').classList.add('active');
+    }
+
+    function cinemaTgl(id) {
+      const item = cinemaDb[cinemaCurrentMode].find(i => i.id === id);
+      if (item) {
+        item.watched = !item.watched;
+        persistCinemaDB();
+        setTimeout(cinemaRender, 160);
+      }
+    }
+
+    function cinemaDel(id) {
+      if (confirm('آیا از حذف این اثر اطمینان دارید؟')) {
+        cinemaDb[cinemaCurrentMode] = cinemaDb[cinemaCurrentMode].filter(i => i.id !== id);
+        persistCinemaDB();
+        cinemaRender();
+      }
+    }
+
+    function cinemaExportJSON() {
+      const blob = new Blob([JSON.stringify(cinemaDb, null, 2)], {type: 'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `my_cinema_backup_${new Date().toLocaleDateString('fa-IR')}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function cinemaImportJSON(e) {
+      if (!e.target.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          cinemaDb = JSON.parse(ev.target.result);
+          if (!cinemaDb.movies) cinemaDb.movies = [];
+          if (!cinemaDb.watchlist) cinemaDb.watchlist = [];
+          persistCinemaDB();
+          alert('اطلاعات با موفقیت وارد شد.');
+          cinemaRender();
+        } catch(err) {
+          alert('خطا در خواندن فایل.');
+        }
+      };
+      reader.readAsText(e.target.files[0]);
+      e.target.value = '';
+    }
+
+    /* رویدادها */
+    const bookDropZone = document.getElementById('bookDropZone');
+    bookDropZone.addEventListener('click', e => {
+      if (e.target.tagName !== 'BUTTON') document.getElementById('imgInput').click();
+    });
+    bookDropZone.addEventListener('dragover', e => { e.preventDefault(); bookDropZone.style.borderColor = 'var(--gold)'; });
+    bookDropZone.addEventListener('dragleave', () => { bookDropZone.style.borderColor = 'var(--line)'; });
+    bookDropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      bookDropZone.style.borderColor = 'var(--line)';
+      readBookImageFile(e.dataTransfer.files[0]);
+    });
+
+    const cinemaPasteZone = document.getElementById('cinema-paste-zone');
+    cinemaPasteZone.onclick = () => document.getElementById('cinema-f-poster').click();
+    document.getElementById('cinema-f-poster').onchange = e => cinemaReadPosterFile(e.target.files[0]);
+    cinemaPasteZone.addEventListener('dragover', e => { e.preventDefault(); cinemaPasteZone.style.borderColor = 'var(--gold)'; });
+    cinemaPasteZone.addEventListener('dragleave', () => { cinemaPasteZone.style.borderColor = '#444'; });
+    cinemaPasteZone.addEventListener('drop', e => {
+      e.preventDefault();
+      cinemaPasteZone.style.borderColor = '#444';
+      cinemaReadPosterFile(e.dataTransfer.files[0]);
+    });
+
+    document.addEventListener('paste', e => {
+      const items = Array.from(e.clipboardData?.items || []);
+      const imageItem = items.find(item => item.type && item.type.startsWith('image/'));
+      if (!imageItem) return;
+      if (document.getElementById('bookModal').classList.contains('active')) {
+        readBookImageFile(imageItem.getAsFile());
+      } else if (document.getElementById('cinema-add-modal').classList.contains('active')) {
+        cinemaReadPosterFile(imageItem.getAsFile());
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeBookModal();
+        cinemaHideAdd();
+        document.getElementById('cinema-desc-modal').classList.remove('active');
+      }
+    });
+
+    window.addEventListener('popstate', e => {
+      const state = e.state;
+      if (!state) {
+        replaceAppRoute();
+        openApp(appRoute.app, true);
+        return;
+      }
+      appRoute = { app: state.app || 'portal', bookSec: state.bookSec || 'books', cinemaSec: state.cinemaSec || 'home' };
+      openApp(appRoute.app, true);
+    });
+
+    ['mousedown', 'auxclick'].forEach(evt => {
+      document.addEventListener(evt, e => {
+        if (e.button === 3 || e.button === 4) e.preventDefault();
+      }, true);
+    });
+
+    applyTheme();
+    replaceAppRoute();
+    persistBookDB();
+    persistCinemaDB();
+    renderBooksApp();
+  </script>
+</body>
+</html>
